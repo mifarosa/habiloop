@@ -39,7 +39,9 @@ export async function POST(request: NextRequest) {
       .in(
         "habit_id",
         habits.map((h) => h.id),
-      );
+      )
+      // Newest first, so the 1000-row response cap can only drop old days (see getDashboard).
+      .order("done_on", { ascending: false });
 
     for (const habit of habits as Habit[]) {
       const dates = (completions ?? []).filter((c) => c.habit_id === habit.id).map((c) => c.done_on as ISODate);

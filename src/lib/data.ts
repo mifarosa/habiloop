@@ -36,12 +36,16 @@ export async function getDashboard(): Promise<{ today: ISODate; items: HabitView
 
   const [{ data: habits }, { data: completions }] = await Promise.all([
     supabase.from("habits").select("*").eq("archived", false).order("created_at"),
-    supabase.from("completions").select("id, habit_id, done_on"),
+    // Newest first: Supabase caps a response at 1000 rows by default, so when a long history
+    // gets cut it must be the oldest days that drop out, never the latest completion.
+    supabase.from("completions").select("id, habit_id, done_on").order("done_on", { ascending: false }),
   ]);
 
   const byHabit = new Map<string, ISODate[]>();
   for (const c of (completions ?? []) as Completion[]) {
-    byHabit.set(c.habit_id, [...(byHabit.get(c.habit_id) ?? []), c.done_on]);
+    const list = byHabit.get(c.habit_id);
+    if (list) list.push(c.done_on);
+    else byHabit.set(c.habit_id, [c.done_on]);
   }
 
   const items = ((habits ?? []) as Habit[])
