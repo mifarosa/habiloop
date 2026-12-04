@@ -10,7 +10,9 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
-  const { habitId } = await request.json();
+  // A malformed body is a client error, not a crash (500).
+  const body = (await request.json().catch(() => null)) as { habitId?: unknown } | null;
+  const habitId = body?.habitId;
   if (typeof habitId !== "string") return NextResponse.json({ error: "habitId required" }, { status: 400 });
 
   try {
