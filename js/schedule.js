@@ -45,6 +45,9 @@
     return mid >= 1 && Math.abs(mid - h.every) >= 1 && h.dismissed !== mid ? mid : null;
   }
 
+  // A daily habit (every day) lives in the Daily tab, as a checklist that starts over each day.
+  const isDaily = (h) => h.every === 1;
+
   // ---- notes ----
   // h.notes maps a day to { t: text, c: carry }. A note with `c` goes on to every later day until a newer
   // entry replaces it, so a carried note is stored once, not copied into each day. An entry with empty text
@@ -169,6 +172,6 @@
     return new Date(y, m - 1, d, hh, mm, 0, 0).getTime();
   }
 
-  const api = { noteFor, setNote, NOTE_MAX, reminders, byDay, at, DAY, num, str, todayStr, status, onTime, suggest, addLog, shouldAsk, upcoming, nearestDays, jobsOn };
+  const api = { isDaily, noteFor, setNote, NOTE_MAX, reminders, byDay, at, DAY, num, str, todayStr, status, onTime, suggest, addLog, shouldAsk, upcoming, nearestDays, jobsOn };
   if (typeof module !== "undefined") module.exports = api; else root.Schedule = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

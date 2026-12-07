@@ -191,3 +191,10 @@ test("notes: own note, carried note, stop marker, clearing, keep limit", () => {
   assert.equal(Object.keys(h3.notes).length, 80);
   assert.ok(h3.notes[S.str(S.num("2026-01-01") + 99)], "the newest are kept");
 });
+
+test("isDaily: only a one-day rhythm belongs in the Daily tab", () => {
+  assert.equal(S.isDaily(habit("Kitap", 1, 0, "2026-11-01")), true);
+  assert.equal(S.isDaily(habit("Kitap", 1, 2, "2026-11-01")), true, "tolerance does not change it");
+  assert.equal(S.isDaily(habit("Kedi", 2, 0, "2026-11-01")), false);
+  assert.equal(S.isDaily(habit("Kedi", 7, 1, "2026-11-01")), false);
+});

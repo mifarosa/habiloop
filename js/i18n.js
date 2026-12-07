@@ -1,6 +1,6 @@
 const I18N = {
   tr: {
-    "nav.habits": "Bugün", "nav.calendar": "Takvim", "nav.settings": "Ayarlar", "new": "Yeni", "title.calendar": "Takvim", "title.settings": "Ayarlar",
+    "nav.habits": "Bugün", "nav.daily": "Günlük", "title.daily": "Günlük", "daily.progress": "{d}/{n} bugün yapıldı", "daily.none": "Günlük alışkanlık yok.", "daily.emptyTitle": "Günlük alışkanlık yok", "daily.emptyText": "Eklerken tekrarı Günlük seç; burada her gün yeniden başlayan bir liste olarak görünür.", "daily.doneSec": "Yapıldı", "daily.done": "Bugün yapıldı", "daily.undo": "Geri al", "daily.sum": "Günlük: {d}/{n} yapıldı ›",  "nav.calendar": "Takvim", "nav.settings": "Ayarlar", "new": "Yeni", "title.calendar": "Takvim", "title.settings": "Ayarlar",
     "sub.none": "Henüz alışkanlık yok.", "sub.clear": "Hepsi yolunda, bugün yapılacak bir şey yok.", "sub.due": "{n} alışkanlık seni bekliyor.",
     "soon.more": "Daha çok göster ({n})", "soon.less": "Daha az göster", "sec.due": "Sırası geldi", "sec.soon": "Yaklaşanlar",
     "empty.title": "Boş bir sayfa", "empty.text": "Sağ üstteki “Yeni” ile ilk alışkanlığını ekle. Kaç günde bir yapacağını seç, günü gelince sana sorayım.",
@@ -14,7 +14,7 @@ const I18N = {
     "st.last": "Bugün son gün", "st.late": "{n} gün gecikti",
     "chip.ok": "Rahat", "chip.ideal": "İdeal gün", "chip.last": "Son gün", "chip.late": "Gecikti",
     "f.last": "Son yapılan", "f.next": "İdeal gün", "f.final": "Son gün", "f.rate": "Zamanında", "never": "Henüz yok", "rateNone": "–",
-    "askLabel": "Sırası geldi", "askText": "Yapma günü geldi. Yaptın mı?", "later": "Sonra sor",
+    "askLabel": "Sırası geldi", "askText": "Yapma günü geldi. Yaptın mı?", "askNo": "Yapmadım",
     "suggest": "Genelde {n} günde bir yapıyorsun. Aralığı değiştirelim mi?", "change": "Değiştir", "dismiss": "Hayır", "hasSuggest": "öneri var",
     "g.look": "Görünüm", "set.theme": "Tema", "set.system": "Sistem", "set.light": "Açık", "set.dark": "Koyu", "set.accent": "Vurgu rengi", "set.lang": "Dil",
     "g.notif": "Bildirimler", "set.notif": "Hatırlatma bildirimleri", "set.notifSub": "Günü gelen alışkanlık için bildirim gelir",
@@ -43,7 +43,7 @@ const I18N = {
     "days": ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"],
   },
   en: {
-    "nav.habits": "Today", "nav.calendar": "Calendar", "nav.settings": "Settings", "new": "New", "title.calendar": "Calendar", "title.settings": "Settings",
+    "nav.habits": "Today", "nav.daily": "Daily", "title.daily": "Daily", "daily.progress": "{d}/{n} done today", "daily.none": "No daily habits.", "daily.emptyTitle": "No daily habits", "daily.emptyText": "Pick Daily as the repeat when adding one; it shows up here as a list that starts over every day.", "daily.doneSec": "Done", "daily.done": "Done today", "daily.undo": "Undo", "daily.sum": "Daily: {d}/{n} done ›",  "nav.calendar": "Calendar", "nav.settings": "Settings", "new": "New", "title.calendar": "Calendar", "title.settings": "Settings",
     "sub.none": "No habits yet.", "sub.clear": "All good, nothing to do today.", "sub.due": "{n} habits are waiting for you.",
     "soon.more": "Show more ({n})", "soon.less": "Show less", "sec.due": "Due now", "sec.soon": "Coming up",
     "empty.title": "A blank page", "empty.text": "Tap “New” at the top right to add your first habit. Pick how many days apart you do it, and I’ll ask when the day comes.",
@@ -57,7 +57,7 @@ const I18N = {
     "st.last": "Last day today", "st.late": "{n} days overdue",
     "chip.ok": "Relaxed", "chip.ideal": "Ideal day", "chip.last": "Last day", "chip.late": "Overdue",
     "f.last": "Last done", "f.next": "Ideal day", "f.final": "Last day", "f.rate": "On time", "never": "Not yet", "rateNone": "–",
-    "askLabel": "It's time", "askText": "It's time. Did you do it?", "later": "Ask later",
+    "askLabel": "It's time", "askText": "It's time. Did you do it?", "askNo": "Didn't do it",
     "suggest": "You usually do this every {n} days. Change the interval?", "change": "Change", "dismiss": "No", "hasSuggest": "suggestion",
     "g.look": "Appearance", "set.theme": "Theme", "set.system": "System", "set.light": "Light", "set.dark": "Dark", "set.accent": "Accent color", "set.lang": "Language",
     "g.notif": "Notifications", "set.notif": "Reminder notifications", "set.notifSub": "Get a notification when a habit is due",

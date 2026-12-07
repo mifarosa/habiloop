@@ -129,18 +129,41 @@
 
   // ---- views ----
   function renderHabits() {
-    const items = state.habits.filter((h) => !h.archived).map((h) => ({ h, st: S.status(h, today()) }));
+    // Daily habits live in their own tab; here only the ones with a longer rhythm, plus a one-line summary.
+    const active = state.habits.filter((h) => !h.archived);
+    const daily = active.filter(S.isDaily), items = active.filter((h) => !S.isDaily(h)).map((h) => ({ h, st: S.status(h, today()) }));
     const due = items.filter((x) => x.st.state !== "ok").sort((a, b) => a.st.deadline - b.st.deadline);
     const soon = items.filter((x) => x.st.state === "ok").sort((a, b) => a.st.ideal - b.st.ideal);
     $("#title").textContent = new Date().toLocaleDateString(lang(), { day: "numeric", month: "long" });
-    let html = `<p class="sub">${!items.length ? t("sub.none") : due.length ? t("sub.due", { n: due.length }) : t("sub.clear")}</p>`;
-    if (!items.length) html += `<div class="list empty"><h2>${t("empty.title")}</h2><p>${t("empty.text")}</p></div>`;
+    let html = `<p class="sub">${!active.length ? t("sub.none") : due.length ? t("sub.due", { n: due.length }) : t("sub.clear")}</p>`;
+    if (daily.length) html += `<button class="dsum" data-act="tab" data-v="daily">${t("daily.sum", { d: daily.filter((h) => h.logs.includes(today())).length, n: daily.length })}</button>`;
+    if (!active.length) html += `<div class="list empty"><h2>${t("empty.title")}</h2><p>${t("empty.text")}</p></div>`;
     if (due.length) html += `<h3 class="sec">${t("sec.due")}</h3><div class="list">${due.map((x) => row(x.h, x.st)).join("")}</div>`;
     if (soon.length) {
       // Only the nearest few are shown at first; the rest sit behind a button.
       const shown = soonAll ? soon : soon.slice(0, SOON_SHOWN);
       html += `<h3 class="sec">${t("sec.soon")}</h3><div class="list">${shown.map((x) => row(x.h, x.st)).join("")}</div>`;
       if (soon.length > SOON_SHOWN) html += `<button class="linkbtn more" data-act="soonmore">${soonAll ? t("soon.less") : t("soon.more", { n: soon.length - SOON_SHOWN })}</button>`;
+    }
+    return html + coffee();
+  }
+
+  // The Daily tab: every daily habit as a checklist. What is not done yet first, what is done below with a tick.
+  function renderDaily() {
+    const items = state.habits.filter((h) => !h.archived && S.isDaily(h)).map((h) => ({ h, st: S.status(h, today()), done: h.logs.includes(today()) }));
+    const left = items.filter((x) => !x.done).sort((a, b) => a.st.deadline - b.st.deadline || a.h.name.localeCompare(b.h.name));
+    const done = items.filter((x) => x.done).sort((a, b) => a.h.name.localeCompare(b.h.name));
+    $("#title").textContent = t("title.daily");
+    let html = `<p class="sub">${items.length ? t("daily.progress", { d: done.length, n: items.length }) : t("daily.none")}</p>`;
+    if (!items.length) html += `<div class="list empty"><h2>${t("daily.emptyTitle")}</h2><p>${t("daily.emptyText")}</p></div>`;
+    if (left.length) html += `<div class="list">${left.map((x) => row(x.h, x.st)).join("")}</div>`;
+    if (done.length) {
+      html += `<h3 class="sec">${t("daily.doneSec")}</h3><div class="list">${done.map(({ h }) => {
+        const note = S.noteFor(h, today());
+        return `<div class="row s-ok done" role="button" tabindex="0" data-act="open" data-id="${h.id}"><span class="tick" aria-hidden="true">✓</span>
+          <div class="txt"><b>${esc(h.name)}</b><span>${t("daily.done")}</span>${note ? `<span class="rnote">${esc(note.t)}</span>` : ""}</div>
+          <button class="linkbtn" data-act="unlog" data-id="${h.id}" data-d="${today()}">${t("daily.undo")}</button></div>`;
+      }).join("")}</div>`;
     }
     return html + coffee();
   }
@@ -204,9 +227,9 @@
   function render() {
     applyPrefs(); translateStatic();
     document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
-    $("#add").hidden = view !== "habits";
+    $("#add").hidden = view !== "habits" && view !== "daily";
     if (view === "settings" && syncConfigured() && !syncPromise) loadSync().catch(() => {}); // loaded early so the Google popup is not blocked
-    $("#app").innerHTML = view === "habits" ? renderHabits() : view === "calendar" ? renderCalendar() : renderSettings();
+    $("#app").innerHTML = view === "habits" ? renderHabits() : view === "daily" ? renderDaily() : view === "calendar" ? renderCalendar() : renderSettings();
     if ($("#detail-dialog").open) renderDetail();
   }
 
@@ -296,12 +319,12 @@
     $("#f-hint").textContent = soft ? t("hintSoft", { n }) : g ? t("hint", { n, g }) : t("hint0", { n });
     document.querySelectorAll("#f-presets [data-preset]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.preset === n)));
   }
-  function openForm(id) {
+  function openForm(id, every) {
     editingId = id || null;
     const h = find(id);
     $("#form-title").textContent = t(h ? "editTitle" : "newTitle");
     $("#f-name").value = h ? h.name : "";
-    $("#f-every").value = h ? h.every : 3; $("#f-grace").value = h ? h.grace : 1;
+    $("#f-every").value = h ? h.every : every || 3; $("#f-grace").value = h ? h.grace : every === 1 ? 0 : 1;
     $("#f-time").value = h ? h.time || "" : defTime();
     $("#f-emoji").value = h ? h.emoji || "" : "";
     softTouched = !!h; $("#f-soft").checked = h ? !!h.soft : false;
@@ -543,11 +566,12 @@
   const closeAsk = () => { asking = null; $("#ask-dialog").close(); setTimeout(pumpAsk, 300); };
   $("#ask-done").onclick = () => { const h = asking; logDone(h, today()); closeAsk(); };
   $("#ask-other").onclick = () => { const h = asking; h.askedOn = today(); save(); asking = null; $("#ask-dialog").close(); openOther(h.id); };
-  $("#ask-later").onclick = () => { asking.askedOn = today(); save(); closeAsk(); };
+  // "Didn't do it": the honest answer. Nothing is logged and it is not asked again today.
+  $("#ask-no").onclick = () => { asking.askedOn = today(); save(); closeAsk(); };
   $("#ask-dialog").addEventListener("cancel", () => { if (asking) { asking.askedOn = today(); save(); asking = null; } });
 
   // ---- clicks ----
-  $("#add").onclick = () => openForm();
+  $("#add").onclick = () => openForm(undefined, view === "daily" ? 1 : undefined);
   document.querySelectorAll(".tab").forEach((b) => (b.onclick = () => { view = b.dataset.view; render(); window.scrollTo(0, 0); }));
 
   async function handle(b) {
@@ -560,6 +584,7 @@
     else if (act === "accept") { h.every = +n; h.dismissed = null; save(); render(); }
     else if (act === "dismiss") { h.dismissed = +n; save(); render(); }
     else if (act === "day") { calSel = d; render(); }
+    else if (act === "tab") { view = v; render(); window.scrollTo(0, 0); }
     else if (act === "soonmore") { soonAll = !soonAll; render(); }
     else if (act === "note") openNote(id, d);
     else if (act === "unlog") { h.logs = h.logs.filter((x) => x !== d); save(); render(); }
