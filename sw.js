@@ -1,5 +1,5 @@
 // Bump this version whenever any cached file changes, so clients pick up the update.
-const CACHE = "habiloop-v43";
+const CACHE = "habiloop-v44";
 
 const ASSETS = [
   "./",
@@ -21,7 +21,9 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
+  // "reload" skips the browser's own HTTP cache: GitHub Pages lets files be cached for ten minutes, and a new
+  // version would otherwise be filled with the old files right after a deploy.
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS.map((u) => new Request(u, { cache: "reload" })))));
   self.skipWaiting();
 });
 

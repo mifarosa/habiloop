@@ -673,7 +673,13 @@
       if (!hadController || reloaded) return; // first install: nothing stale to replace
       reloaded = true; location.reload();
     });
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    // iPhones only look for a new version when the app is started from scratch. An app that stays in the
+    // background is never started again, so ask whenever it comes back to the screen, and every hour.
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+      setInterval(check, 3600000);
+    }).catch(() => {});
   }
 
   render();
