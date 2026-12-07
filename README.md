@@ -13,6 +13,7 @@ Example: litter box, every 3 days, 1 day tolerance. Clean it on Wednesday:
 
 ## Features
 - Habits sorted by urgency, with a one-tap **Done** button and **Another day** (pick any of the last 14 days).
+- A **Daily** tab for habits that repeat every day: a checklist that starts over each day (undone first, done below with a tick, "2/5 done today"). Today keeps the longer rhythms and shows one summary line for the dailies.
 - **Repeat** shortcuts when adding a habit: daily, weekly, every 2 weeks, monthly (30 days). They just fill in the interval, so any number of days still works.
 - The calendar flags the days a job is due in the month grid. Tap any day, also a future one, to see what is scheduled then (ideal day or last day), or what was logged.
 - "It's time" prompt once a day after the reminder time; optional browser notifications while the app is open or in the background.
