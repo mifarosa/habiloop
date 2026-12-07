@@ -566,7 +566,8 @@
   const closeAsk = () => { asking = null; $("#ask-dialog").close(); setTimeout(pumpAsk, 300); };
   $("#ask-done").onclick = () => { const h = asking; logDone(h, today()); closeAsk(); };
   $("#ask-other").onclick = () => { const h = asking; h.askedOn = today(); save(); asking = null; $("#ask-dialog").close(); openOther(h.id); };
-  $("#ask-later").onclick = () => { asking.askedOn = today(); save(); closeAsk(); };
+  // "Didn't do it": the honest answer. Nothing is logged and it is not asked again today.
+  $("#ask-no").onclick = () => { asking.askedOn = today(); save(); closeAsk(); };
   $("#ask-dialog").addEventListener("cancel", () => { if (asking) { asking.askedOn = today(); save(); asking = null; } });
 
   // ---- clicks ----
