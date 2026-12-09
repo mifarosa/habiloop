@@ -70,6 +70,7 @@
   const fmt = (d) => new Date(S.num(d) * S.DAY).toLocaleDateString(lang(), { day: "numeric", month: "short", timeZone: "UTC" });
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
   const find = (id) => state.habits.find((h) => h.id === id);
+  const yesterday = () => S.str(S.num(today()) - 1);
   const defTime = () => state.prefs.defTime || "09:00";
   const hasNotif = () => "Notification" in window;
   const notifOn = () => hasNotif() && Notification.permission === "granted" && !!state.prefs.notify;
@@ -561,10 +562,13 @@
     const h = state.habits.find((x) => S.shouldAsk(x, now)); if (!h) return;
     asking = h;
     $("#ask-title").textContent = h.name; $("#ask-text").textContent = t("askText");
+    $("#ask-yesterday").hidden = h.logs.includes(yesterday()); // already logged: nothing to add
     $("#ask-dialog").showModal();
   }
   const closeAsk = () => { asking = null; $("#ask-dialog").close(); setTimeout(pumpAsk, 300); };
   $("#ask-done").onclick = () => { const h = asking; logDone(h, today()); closeAsk(); };
+  // Most often it was done yesterday and just not ticked off: one tap logs yesterday.
+  $("#ask-yesterday").onclick = () => { const h = asking; logDone(h, yesterday()); closeAsk(); };
   $("#ask-other").onclick = () => { const h = asking; h.askedOn = today(); save(); asking = null; $("#ask-dialog").close(); openOther(h.id); };
   // "Didn't do it": the honest answer. Nothing is logged and it is not asked again today.
   $("#ask-no").onclick = () => { asking.askedOn = today(); save(); closeAsk(); };
